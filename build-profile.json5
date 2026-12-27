@@ -61,6 +61,7 @@
         {
           "name": "default",
           "applyToProducts": [
+            "default",
             "watch"
           ]
         }

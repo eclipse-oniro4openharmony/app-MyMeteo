@@ -15,6 +15,7 @@ export function entityToCurrentWeather(entity: WeatherEntity): CurrentWeather {
     },
     current: {
       temperature_2m: entity.temperature,
+      apparent_temperature: entity.apparentTemperature,
       wind_speed_10m: entity.windSpeed,
       wind_direction_10m: entity.windDirection,
       wind_gusts_10m: entity.windGust,
@@ -48,7 +49,8 @@ export function currentWeatherToEntity(cityId: number, currentWeather: CurrentWe
     currentWeather.current_units?.surface_pressure || '',
     currentWeather.current_units?.relative_humidity_2m || '',
 
-    currentWeather.last_update
+    currentWeather.last_update,
+    currentWeather.current?.apparent_temperature
   );
 }
 
@@ -69,16 +71,16 @@ export function entityToRecord(entity: WeatherEntity): relationalStore.ValuesBuc
     wind_gust_unit: entity.windGustUnit,
     pressure_unit: entity.pressureUnit,
     humidity_unit: entity.humidityUnit,
-    timestamp: entity.lastUpdate.getTime()
+    timestamp: entity.lastUpdate.getTime(),
+    apparent_temperature: entity.apparentTemperature ?? null
   }
 }
 
 export function resultSetToWeather(resultSet: relationalStore.ResultSet): CurrentWeather[] {
   const weatherArray: CurrentWeather[] = [];
 
-  console.error("resultSetToWeather: " + JSON.stringify(resultSet));
-
   while(resultSet.goToNextRow()) {
+    const apparent = resultSet.getColumnIndex('apparent_temperature');
 
     const entity = new WeatherEntity(
       resultSet.getDouble(resultSet.getColumnIndex('city_id')),
@@ -96,13 +98,12 @@ export function resultSetToWeather(resultSet: relationalStore.ResultSet): Curren
       resultSet.getString(resultSet.getColumnIndex('wind_gust_unit')),
       resultSet.getString(resultSet.getColumnIndex('pressure_unit')),
       resultSet.getString(resultSet.getColumnIndex('humidity_unit')),
-      new Date(resultSet.getDouble(resultSet.getColumnIndex('timestamp')))
+      new Date(resultSet.getDouble(resultSet.getColumnIndex('timestamp'))),
+      resultSet.isColumnNull(apparent) ? undefined : resultSet.getDouble(apparent)
     );
 
     weatherArray.push(entityToCurrentWeather(entity))
   }
-
-  console.error("resultSetToWeather array: " + JSON.stringify(weatherArray));
 
   return weatherArray;
 }

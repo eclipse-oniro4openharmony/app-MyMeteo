@@ -54,7 +54,7 @@ export class WeatherRepository {
     if (!city || city.place_id === undefined || !Number.isFinite(city.lat) || !Number.isFinite(city.lon)) {
       throw new AppError(1003, 'Invalid city or coordinates.');
     }
-    console.info(`[${LOG_TAG}] getWeatherData start for city: ${JSON.stringify(city)}`);
+    console.info(`[${LOG_TAG}] getWeatherData start for cityId=${city.place_id}`);
 
     console.debug(`[${LOG_TAG}] Ensuring city is saved locally (cityId=${city.place_id})`);
     const generation = this.cityGeneration(city.place_id);
@@ -243,9 +243,7 @@ export class WeatherRepository {
    * @returns {Promise<City>} A promise that resolves to the matching `City` object.
    */
   async searchCityByCoordinates(latitude: number, longitude: number, zoom: number): Promise<City> {
-    console.info(
-      `[${LOG_TAG}] searchCityByCoordinates: latitude=${latitude}, longitude=${longitude}, zoom=${zoom}`
-    );
+    console.info(`[${LOG_TAG}] searchCityByCoordinates: zoom=${zoom}`);
     return this.remoteDataSource.searchCityByCoordinates(latitude, longitude, zoom);
   }
 

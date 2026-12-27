@@ -3,11 +3,15 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { CityDAORdb, MyMeteoDB, WeatherAPI, WeatherDAORdb, ForecastDAORdb,
   WeatherLocalDataSource, WeatherRemoteDataSource, WeatherRepository, LocationProvider } from '@mymeteo/data';
+import { PlaceStore } from '../common/PlaceStore';
+import { WatchUi } from '../common/WatchUi';
 import { weatherViewModel } from '../viewmodel/WeatherViewModel';
 
 export default class WatchAbility extends UIAbility {
   async onWindowStageCreate(windowStage: window.WindowStage): Promise<void> {
+    WatchUi.init();
     try {
+      PlaceStore.init(this.context);
       const db = await MyMeteoDB.getInstance(this.context);
       const repository = new WeatherRepository(
         new WeatherRemoteDataSource(new WeatherAPI()),

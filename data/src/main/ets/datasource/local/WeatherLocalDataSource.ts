@@ -33,10 +33,8 @@ export class WeatherLocalDataSource implements IWeatherLocalDataSource {
   async saveWeatherData(cityId: number, currentWeather: CurrentWeather, forecast: Forecast): Promise<void> {
 
     // Finish every started write before releasing the repository's mutation queue.
-    const weather_result = await this.weatherDAO.insertWeather(cityId, currentWeather);
-    const forecast_result = await this.forecastDAO.insertForecast(cityId, forecast);
-
-    console.error("SAVE: weather: " + weather_result + ", forecast: " + forecast_result)
+    await this.weatherDAO.insertWeather(cityId, currentWeather);
+    await this.forecastDAO.insertForecast(cityId, forecast);
   }
 
   async getWeatherData(cityId: number): Promise<WeatherData> {
@@ -45,8 +43,6 @@ export class WeatherLocalDataSource implements IWeatherLocalDataSource {
       this.weatherDAO.getWeatherByCityId(cityId),
       this.forecastDAO.getForecastByCityId(cityId)
     ]);
-
-    console.error("LOAD: weather: " + JSON.stringify(weather) + ", forecast: " + JSON.stringify(forecast));
 
     return {
       currentWeather: weather[0] ?? null,

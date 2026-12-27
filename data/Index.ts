@@ -1,5 +1,5 @@
 export { WeatherRepository } from './src/main/ets/repository/WeatherRepository'
-export { City,CurrentWeather, Forecast, Current, CurrentUnits } from './src/main/ets/net/dto/WeatherDTO'
+export { City, CurrentWeather, Forecast, Current, CurrentUnits, Daily, Hourly } from './src/main/ets/net/dto/WeatherDTO'
 export { WeatherAPI } from './src/main/ets/net/WeatherAPI';
 export { WeatherRemoteDataSource } from './src/main/ets/datasource/remote/WeatherRemoteDataSource';
 export { WeatherLocalDataSource } from './src/main/ets/datasource/local/WeatherLocalDataSource';

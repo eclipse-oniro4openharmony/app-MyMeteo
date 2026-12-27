@@ -13,6 +13,8 @@ export class ForecastEntity extends BaseEntity implements Entity {
   elevation: number;
   dailyUnits: string;
   daily: string;
+  hourly: string;
+  utcOffsetSeconds?: number;
 
   constructor(
     cityId: number,
@@ -20,7 +22,9 @@ export class ForecastEntity extends BaseEntity implements Entity {
     longitude: number,
     elevation: number,
     dailyUnits: string,
-    daily: string
+    daily: string,
+    hourly: string,
+    utcOffsetSeconds?: number
   ) {
     super();
     this.cityId = cityId;
@@ -29,5 +33,7 @@ export class ForecastEntity extends BaseEntity implements Entity {
     this.elevation = elevation;
     this.dailyUnits = dailyUnits;
     this.daily = daily;
+    this.hourly = hourly;
+    this.utcOffsetSeconds = utcOffsetSeconds;
   }
 }

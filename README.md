@@ -17,7 +17,7 @@ The application fetches data from the OpenMeteo API and displays it in a user-fr
   &nbsp;
   <img src="images/MyMeteo-saved-cities.png" alt="MyMeteo mobile: saved cities with weather previews" height="520">
   &nbsp;
-  <img src="images/MyMeteo-watch.png" alt="MyMeteo wearable: Warszawa current weather" height="260">
+  <img src="images/MyMeteo-watch.png" alt="MyMeteo wearable: New York weather and next hours" height="260">
 </p>
 
 ## Application functionality
@@ -35,7 +35,7 @@ The application fetches data from the OpenMeteo API and displays it in a user-fr
 | Product | Entry module | Devices | Scope |
 | --- | --- | --- | --- |
 | `default` | `entry` | Mobile (`default`) | Location weather, city search, daily forecast and saved cities with weather previews |
-| `watch` | `watch` | Wearable | Foreground current-location weather PoC |
+| `watch` | `watch` | Wearable | City search or location, current weather, next 24 hours, daily forecast |
 
 Both products compile and target **API 23**, with **API 20** as the minimum.
 They share the `data` and `common` libraries; each entry module uses its `default`
@@ -77,10 +77,18 @@ refreshing the same weather family does not restart the animation. The wearable 
 the background to its viewport and uses a blue overlay for text contrast.
 See the [GPT Image prompts and asset paths](images/weather-backgrounds/PROMPTS.md).
 
-The wearable PoC requests permission before obtaining location, reverse-geocodes it
-with Nominatim and displays current weather. Permission denial leaves the app open;
-failure states offer Retry. Cold start requires location and network access. The PoC
-does not include background updates, phone/watch synchronization or additional views.
+The watch asks for a city first: search for one, pick a saved one, or tap **Use my
+location**. Location permission is requested only for the last choice, so the app also
+works on watches without a positioning service. The weather page has the current
+conditions with the felt temperature, the next 24 hours, humidity, wind, the next
+sunrise or sunset and the week ahead, all in the time zone of the city. Stored weather
+is shown at once while a new forecast loads; if that fails, the page keeps it, says from
+when it is and offers **Try again**. Sizes follow the screen, for square and round
+watches. There are no background updates and no synchronization with the phone.
+
+The forecast request includes 48 hours of hourly data. The database gained the columns
+`apparent_temperature`, `hourly` and `utc_offset_seconds`; existing databases are
+altered when the new version starts, and keep their cities and weather.
 
 Build, test and verification instructions are provided [below](#build-and-run).
 The existing API, database, repository and MVVM documentation follows.
@@ -1269,7 +1277,7 @@ The main build profile (`build-profile.json5`) includes both entry products and 
   ]
 }
 ```
-This configuration builds `entry` only for the `default` product and `watch` only for the `watch` product. Both products depend on `data` and `common`, which support mobile and wearable devices. Configure a local signing configuration named `default` in DevEco Studio.
+The `default` product builds both entry modules into one bundle, which is what the app store gets: a phone installs `entry` and a watch installs `watch`. The `watch` product builds `watch` alone. Both products depend on `data` and `common`, which support mobile and wearable devices. Configure a local signing configuration named `default` in DevEco Studio.
 
 ---
 

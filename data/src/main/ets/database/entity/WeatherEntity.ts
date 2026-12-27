@@ -26,6 +26,7 @@ export class WeatherEntity extends BaseEntity implements Entity {
   humidityUnit: string;
 
   lastUpdate: Date;
+  apparentTemperature?: number;
 
   constructor(
     cityId: number,
@@ -43,7 +44,8 @@ export class WeatherEntity extends BaseEntity implements Entity {
     windGustUnit: string,
     pressureUnit: string,
     humidityUnit: string,
-    lastUpdate: Date
+    lastUpdate: Date,
+    apparentTemperature?: number
   ) {
     super();
     this.cityId = cityId;
@@ -62,5 +64,6 @@ export class WeatherEntity extends BaseEntity implements Entity {
     this.pressureUnit = pressureUnit;
     this.humidityUnit = humidityUnit;
     this.lastUpdate = lastUpdate;
+    this.apparentTemperature = apparentTemperature;
   }
 }

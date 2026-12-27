@@ -11,6 +11,94 @@
     {
       "name": "WatchAbility_label",
       "value": "WatchAbility"
+    },
+    {
+      "name": "choose_city",
+      "value": "Choose a city"
+    },
+    {
+      "name": "change_city",
+      "value": "Change city"
+    },
+    {
+      "name": "search",
+      "value": "Search"
+    },
+    {
+      "name": "use_location",
+      "value": "Use my location"
+    },
+    {
+      "name": "nothing_found",
+      "value": "No city found"
+    },
+    {
+      "name": "loading",
+      "value": "Loading weather…"
+    },
+    {
+      "name": "retry",
+      "value": "Try again"
+    },
+    {
+      "name": "today",
+      "value": "Today"
+    },
+    {
+      "name": "feels_like",
+      "value": "Feels like %s"
+    },
+    {
+      "name": "from_time",
+      "value": "Forecast from %s"
+    },
+    {
+      "name": "credits",
+      "value": "Weather by Open-Meteo.com, places © OpenStreetMap contributors"
+    },
+    {
+      "name": "wx_clear",
+      "value": "Clear"
+    },
+    {
+      "name": "wx_partly_cloudy",
+      "value": "Partly cloudy"
+    },
+    {
+      "name": "wx_cloudy",
+      "value": "Cloudy"
+    },
+    {
+      "name": "wx_fog",
+      "value": "Fog"
+    },
+    {
+      "name": "wx_drizzle",
+      "value": "Drizzle"
+    },
+    {
+      "name": "wx_rain",
+      "value": "Rain"
+    },
+    {
+      "name": "wx_freezing_rain",
+      "value": "Freezing rain"
+    },
+    {
+      "name": "wx_snow",
+      "value": "Snow"
+    },
+    {
+      "name": "wx_showers",
+      "value": "Showers"
+    },
+    {
+      "name": "wx_snow_showers",
+      "value": "Snow showers"
+    },
+    {
+      "name": "wx_thunderstorm",
+      "value": "Thunderstorm"
     }
   ]
 }

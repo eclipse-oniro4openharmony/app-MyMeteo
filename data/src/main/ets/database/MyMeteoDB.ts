@@ -47,5 +47,17 @@ export class MyMeteoDB extends BaseRelationalDatabase {
 
     await store.executeSql(DBConfig.FORECAST_TABLE.sqlCreate);
     console.debug(`DB Table created: ${DBConfig.FORECAST_TABLE.tableName}[${DBConfig.FORECAST_TABLE.columns}]`);
+
+    for (let version = store.version; version < DBConfig.ADDED_COLUMNS.length; version++) {
+      for (const sql of DBConfig.ADDED_COLUMNS[version]) {
+        try {
+          await store.executeSql(sql);
+        } catch (error) {
+          // An update that was interrupted before the version was written has already added the column.
+          console.warn('DB column not added: ' + JSON.stringify(error));
+        }
+      }
+      store.version = version + 1;
+    }
   }
 }

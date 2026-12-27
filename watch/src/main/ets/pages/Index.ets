@@ -1,7 +1,10 @@
 import { common, Permissions } from '@kit.AbilityKit';
 import { PermissionManager, backgroundForWeather, WeatherBackground } from '@mymeteo/common';
-import { AppError, City, CurrentWeather } from '@mymeteo/data';
-import { CurrentWeatherComponent } from '../view/CurrentWeatherComponent';
+import { AppError, City, CityWeatherData, CurrentWeather, WeatherData } from '@mymeteo/data';
+import { Place, PlaceStore } from '../common/PlaceStore';
+import { Hint, PillButton, WatchUi, leave, u } from '../common/WatchUi';
+import { PlaceChooser } from '../view/PlaceChooser';
+import { WeatherView } from '../view/WeatherView';
 import { weatherViewModel } from '../viewmodel/WeatherViewModel';
 
 @Entry
@@ -9,16 +12,27 @@ import { weatherViewModel } from '../viewmodel/WeatherViewModel';
 struct Index {
   @State @Watch('onWeatherChange') currentWeather: CurrentWeather | null = null;
   @State city: City | null = null;
+  @State weather: WeatherData | null = null;
   @State loading: boolean = true;
+  @State choosing: boolean = false;
   @State error: string = '';
   @State currentBackground: WeatherBackground = WeatherBackground.NONE;
   @State previousBackground: WeatherBackground = WeatherBackground.NONE;
   @State backgroundOpacity: number = 0;
   private backgroundPending: boolean = false;
   private backgroundGeneration: number = 0;
+  private place: Place | null = null;
+  /** Counts the refreshes, so that a late answer cannot replace a newer one. */
+  private turn: number = 0;
 
   aboutToAppear(): void {
-    this.fetchWeather();
+    this.place = PlaceStore.read();
+    this.choosing = this.place === null;
+  }
+
+  /** Also when the app comes back; the repository keeps a forecast for 15 minutes. */
+  onPageShow(): void {
+    this.refresh();
   }
 
   aboutToDisappear(): void {
@@ -74,45 +88,119 @@ struct Index {
           .hitTestBehavior(HitTestMode.None)
       }
       // Soft blue glass keeps small white labels legible over the pastel sky.
-      Column() {}.width('100%').height('100%').backgroundColor('#4D102A43')
+      Column() {}.width('100%').height('100%').backgroundColor(this.choosing ? '#99102A43' : '#66102A43')
         .hitTestBehavior(HitTestMode.None)
-    Column() {
-      if (this.loading) {
-        LoadingProgress().width(32).height(32).color(Color.White)
-        Text('Loading weather…').fontColor(Color.White).fontSize(14)
-      } else if (this.error) {
-        Text(this.error).fontColor(Color.White).fontSize(14).textAlign(TextAlign.Center)
-          .padding({ left: 28, right: 28 })
-        Button('Retry').margin({ top: 12 }).onClick(() => this.fetchWeather())
-      } else if (this.currentWeather && this.city) {
-        CurrentWeatherComponent({ city: this.city, currentWeather: this.currentWeather })
+    if (this.choosing) {
+      PlaceChooser({
+        onHere: () => this.choose({ here: true }),
+        onCity: (city: City) => this.choose({ here: false, city: city })
+      })
+    } else if (this.weather && this.city) {
+      WeatherView({
+        city: this.city, weather: this.weather, problem: this.error, busy: this.loading,
+        onRefresh: () => { this.refresh(); },
+        onChangeCity: () => { this.choosing = true; }
+      })
+    } else if (this.error !== '') {
+      Column({ space: u(8) }) {
+        Hint({ text: this.error })
+        PillButton({ text: $r('app.string.retry'), color: WatchUi.BUTTON, press: () => { this.refresh(); } })
+        PillButton({ text: $r('app.string.choose_city'), press: () => { this.choosing = true; } })
+      }
+    } else {
+      Column({ space: u(6) }) {
+        LoadingProgress().width(u(36)).height(u(36)).color(WatchUi.TEXT)
+        Hint({ text: $r('app.string.loading') })
       }
     }
-    .justifyContent(FlexAlign.Center)
-    .width('100%').height('100%')
     }.width('100%').height('100%')
+    .gesture(SwipeGesture({ direction: SwipeDirection.Horizontal }).onAction((event: GestureEvent) => {
+      // An angle of 0 is a finger that moves to the right.
+      if (Math.abs(event.angle) < 45 && !this.goBack()) {
+        leave(this.getUIContext().getHostContext() as common.UIAbilityContext);
+      }
+    }))
   }
 
-  async fetchWeather(): Promise<void> {
+  onBackPress(): boolean {
+    return this.goBack();
+  }
+
+  private goBack(): boolean {
+    if (this.choosing && this.place) {
+      this.choosing = false;
+      return true;
+    }
+    return false;
+  }
+
+  private choose(place: Place): void {
+    this.place = place;
+    PlaceStore.write(place);
+    this.choosing = false;
+    this.weather = null;
+    this.city = null;
+    this.refresh();
+  }
+
+  /** Shows the stored weather at once and replaces it when the new forecast arrives. */
+  private async refresh(): Promise<void> {
+    const place: Place | null = this.place;
+    if (!place) {
+      return;
+    }
+    const turn: number = ++this.turn;
     this.loading = true;
-    this.error = '';
     try {
-      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
-      const permissions: Permissions[] = ['ohos.permission.APPROXIMATELY_LOCATION', 'ohos.permission.LOCATION'];
-      if (!await new PermissionManager().requestPermissions(context, permissions)) {
-        throw new AppError(1200, 'Allow location access to display local weather.');
+      if (!this.weather) {
+        await this.showStored(place, turn);
       }
-      const city = await weatherViewModel.getLocation();
-      const data = await weatherViewModel.getWeatherData(city);
-      if (!data.currentWeather || !data.currentWeather.current) {
+      const city: City = place.here || !place.city ? await this.locate() : place.city;
+      const weather: WeatherData = await weatherViewModel.getWeatherData(city);
+      if (!weather.currentWeather?.current) {
         throw new AppError(1003, 'Weather data is unavailable. Try again.');
       }
-      this.city = city;
-      this.currentWeather = data.currentWeather;
+      if (turn === this.turn) {
+        this.show(city, weather);
+        this.error = '';
+      }
     } catch (error) {
-      this.error = (error as Error).message || 'Unable to load weather. Try again.';
-    } finally {
+      if (turn === this.turn) {
+        this.error = (error as Error).message || 'Unable to load weather. Try again.';
+      }
+    }
+    if (turn === this.turn) {
       this.loading = false;
     }
+  }
+
+  private async showStored(place: Place, turn: number): Promise<void> {
+    let city: City | undefined = place.city;
+    let weather: WeatherData | null = null;
+    if (place.here || !city) {
+      const last: CityWeatherData | null = await weatherViewModel.getLastSaved();
+      city = last?.city;
+      weather = last?.weather ?? null;
+    } else {
+      weather = await weatherViewModel.getSavedWeatherData(city);
+    }
+    if (turn === this.turn && city && weather?.currentWeather?.current) {
+      this.show(city, weather);
+    }
+  }
+
+  private show(city: City, weather: WeatherData): void {
+    this.city = city;
+    this.weather = weather;
+    this.currentWeather = weather.currentWeather;
+  }
+
+  private async locate(): Promise<City> {
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    const permissions: Permissions[] = ['ohos.permission.APPROXIMATELY_LOCATION', 'ohos.permission.LOCATION'];
+    if (!await new PermissionManager().requestPermissions(context, permissions)) {
+      throw new AppError(1200, 'Allow location access, or choose a city.');
+    }
+    return weatherViewModel.getLocation();
   }
 }

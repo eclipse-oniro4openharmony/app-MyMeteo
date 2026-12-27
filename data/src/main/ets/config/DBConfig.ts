@@ -12,6 +12,16 @@ export class DBConfig {
   };
 
   /**
+   * Columns added after the first release. The tables are created without them and then altered, so that a new
+   * installation and an update end up the same. The position in the list is the version of the database.
+   */
+  static readonly ADDED_COLUMNS: string[][] = [[
+    'ALTER TABLE tbl_weather ADD COLUMN apparent_temperature REAL',
+    'ALTER TABLE tbl_forecast ADD COLUMN hourly TEXT',
+    'ALTER TABLE tbl_forecast ADD COLUMN utc_offset_seconds INTEGER'
+  ]];
+
+  /**
    * City table config.
    */
   static readonly CITY_TABLE: DbTable = {
@@ -51,7 +61,8 @@ export class DBConfig {
     columns: [
       'city_id', 'temperature','wind_speed', 'wind_direction', 'wind_gust', 'pressure',
       'humidity', 'temperature_unit', 'wind_speed_unit', 'wind_direction_unit', 'wind_gust_unit',
-      'pressure_unit', 'humidity_unit', 'is_day', 'weather_code','timestamp'
+      'pressure_unit', 'humidity_unit', 'is_day', 'weather_code', 'timestamp',
+      'apparent_temperature'
     ]
   };
 
@@ -70,7 +81,7 @@ export class DBConfig {
       'daily TEXT' +
       ')',
     columns: [
-      'city_id', 'latitude', 'longitude', 'elevation', 'daily_units', 'daily'
+      'city_id', 'latitude', 'longitude', 'elevation', 'daily_units', 'daily', 'hourly', 'utc_offset_seconds'
     ]
   };
 }

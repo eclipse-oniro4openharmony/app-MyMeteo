@@ -75,6 +75,15 @@ export interface Forecast {
   elevation?:             number;
   daily_units?:           DailyUnits;
   daily?:                 Daily;
+  hourly?:                Hourly;
+}
+
+/** The next two days, hour by hour. Times are unix seconds. */
+export interface Hourly {
+  time?:           number[];
+  temperature_2m?: number[];
+  weather_code?:   number[];
+  is_day?:         number[];
 }
 
 export interface Daily {

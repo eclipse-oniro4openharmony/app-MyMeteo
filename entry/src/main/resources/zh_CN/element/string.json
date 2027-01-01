@@ -3,6 +3,82 @@
     {
       "name": "ability_desc",
       "value": "Entry Ability"
+    },
+    {
+      "name": "module_desc",
+      "value": "Entry module for mobile app"
+    },
+    {
+      "name": "widget_desc",
+      "value": "一目了然地查看当前天气和未来几天天气。"
+    },
+    {
+      "name": "widget_label",
+      "value": "天气"
+    },
+    {
+      "name": "widget_dark_toggle",
+      "value": "深色背景"
+    },
+    {
+      "name": "today",
+      "value": "今天"
+    },
+    {
+      "name": "feels_like",
+      "value": "体感温度 %s"
+    },
+    {
+      "name": "widget_no_data",
+      "value": "打开 MyMeteo 选择城市"
+    },
+    {
+      "name": "no_weather_data",
+      "value": "暂无天气数据"
+    },
+    {
+      "name": "wx_clear",
+      "value": "晴"
+    },
+    {
+      "name": "wx_partly_cloudy",
+      "value": "多云"
+    },
+    {
+      "name": "wx_cloudy",
+      "value": "阴"
+    },
+    {
+      "name": "wx_fog",
+      "value": "雾"
+    },
+    {
+      "name": "wx_drizzle",
+      "value": "毛毛雨"
+    },
+    {
+      "name": "wx_rain",
+      "value": "雨"
+    },
+    {
+      "name": "wx_freezing_rain",
+      "value": "冻雨"
+    },
+    {
+      "name": "wx_snow",
+      "value": "雪"
+    },
+    {
+      "name": "wx_showers",
+      "value": "阵雨"
+    },
+    {
+      "name": "wx_snow_showers",
+      "value": "阵雪"
+    },
+    {
+      "name": "wx_thunderstorm",
+      "value": "雷雨"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { deviceInfo } from '@kit.BasicServicesKit';
 import { City, CurrentWeather } from '@mymeteo/data';
 import { ViewState } from '../pages/Index';
 import { CityInfoItem } from './ui/CityInfoItem';
@@ -12,6 +13,7 @@ export struct ResultsComponent {
   @Prop historyBusy: boolean = false;
   onCitySelect: (city: City) => void = () => {};
   onDeleteCity: (city: City) => void = () => {};
+  private showCloseButton: boolean = deviceInfo.deviceType === '2in1';
 
   build() {
 
@@ -45,16 +47,30 @@ export struct ResultsComponent {
         if (this.savedCities.length > 0) {
           Column() {
             ForEach(this.savedCities, (item: City) => {
-              Column() {
-                CityInfoItem({ city: item, currentWeather: this.cachedWeather(item) })
+              Stack({ alignContent: Alignment.TopEnd }) {
+                Column() {
+                  CityInfoItem({ city: item, currentWeather: this.cachedWeather(item) })
+                }
+                .width('100%')
+                .id(`history-city-${item.place_id}`)
+                .enabled(!this.historyBusy)
+                .bindContextMenu(this.deleteCityMenu(item), ResponseType.RightClick)
+                .gesture(GestureGroup(GestureMode.Exclusive,
+                  LongPressGesture({ repeat: false, duration: 600 })
+                    .onAction(() => this.confirmDelete(item)),
+                  TapGesture().onAction(() => this.onCitySelect(item))
+                ))
+                if (this.showCloseButton) {
+                  SymbolGlyph($r('sys.symbol.xmark'))
+                    .id(`history-city-delete-${item.place_id}`)
+                    .fontSize(14)
+                    .fontColor(['#E6FFFFFF'])
+                    .padding(4)
+                    .margin({ top: 22, right: 6 })
+                    .onClick(() => this.confirmDelete(item))
+                }
               }
-              .id(`history-city-${item.place_id}`)
-              .enabled(!this.historyBusy)
-              .gesture(GestureGroup(GestureMode.Exclusive,
-                LongPressGesture({ repeat: false, duration: 600 })
-                  .onAction(() => this.confirmDelete(item)),
-                TapGesture().onAction(() => this.onCitySelect(item))
-              ))
+              .width('100%')
             }, (item: City) => String(item.place_id))
           }.width('100%')
         }
@@ -64,6 +80,14 @@ export struct ResultsComponent {
 
   cachedWeather(city: City): CurrentWeather | null {
     return this.savedCityWeather.find((saved: SavedCityWeather) => saved.cityId === city.place_id)?.currentWeather ?? null;
+  }
+
+  @Builder
+  deleteCityMenu(city: City) {
+    Menu() {
+      MenuItem({ content: 'Delete' })
+        .onClick(() => this.confirmDelete(city))
+    }
   }
 
   confirmDelete(city: City): void {

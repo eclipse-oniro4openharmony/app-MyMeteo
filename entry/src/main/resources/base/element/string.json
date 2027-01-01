@@ -7,6 +7,78 @@
     {
       "name": "module_desc",
       "value": "Entry module for mobile app"
+    },
+    {
+      "name": "widget_desc",
+      "value": "Current weather and the coming days at a glance."
+    },
+    {
+      "name": "widget_label",
+      "value": "Weather"
+    },
+    {
+      "name": "widget_dark_toggle",
+      "value": "Darker background"
+    },
+    {
+      "name": "today",
+      "value": "Today"
+    },
+    {
+      "name": "feels_like",
+      "value": "Feels like %s"
+    },
+    {
+      "name": "widget_no_data",
+      "value": "Open MyMeteo to choose a city"
+    },
+    {
+      "name": "no_weather_data",
+      "value": "No weather data"
+    },
+    {
+      "name": "wx_clear",
+      "value": "Clear"
+    },
+    {
+      "name": "wx_partly_cloudy",
+      "value": "Partly cloudy"
+    },
+    {
+      "name": "wx_cloudy",
+      "value": "Cloudy"
+    },
+    {
+      "name": "wx_fog",
+      "value": "Fog"
+    },
+    {
+      "name": "wx_drizzle",
+      "value": "Drizzle"
+    },
+    {
+      "name": "wx_rain",
+      "value": "Rain"
+    },
+    {
+      "name": "wx_freezing_rain",
+      "value": "Freezing rain"
+    },
+    {
+      "name": "wx_snow",
+      "value": "Snow"
+    },
+    {
+      "name": "wx_showers",
+      "value": "Showers"
+    },
+    {
+      "name": "wx_snow_showers",
+      "value": "Snow showers"
+    },
+    {
+      "name": "wx_thunderstorm",
+      "value": "Thunderstorm"
     }
   ]
 }
